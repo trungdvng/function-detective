@@ -1,16 +1,14 @@
 """
 secret_functions.py
 
-These are the six "secret" functions the LLM agent must deduce.
-This file is the answer key — agent.py must NEVER import or read this file's source.
-It should only call these functions through the black-box wrapper in agent.py and observe input -> output pairs.
+The six secret functions the LLM agent must deduce.
+agent.py only calls these functions and observes input -> output pairs.
 """
 
 import math
 
 
 # ---------- Single-variable functions ----------
-
 def func_1(x):
     """Easy: linear function."""
     return 4 * x - 9
@@ -23,14 +21,13 @@ def func_2(x):
 
 def func_3(x):
     """
-    Hard: log-based function with rounding.
-    Only defined for x > -10 (so that x + 10 > 0, log is valid).
+    Hard: logarithm base 2.
+    Only defined for x > 0, the agent must discover both the domain limit and the form.
     """
-    return round(x * math.log(x + 10, 2))
+    return math.log(x, 2)
 
 
 # ---------- Two-variable functions ----------
-
 def func_4(x, y):
     """Easy: linear combination."""
     return 3 * x - y
@@ -43,9 +40,8 @@ def func_5(x, y):
 
 def func_6(x, y):
     """
-    Hard: greatest common divisor, with a fallback for non-integer inputs (GCD is undefined there).
+    Hard: greatest common divisor, with a fallback for non-integer inputs.
     """
     if x == int(x) and y == int(y):
         return math.gcd(int(x), int(y))
-    else:
-        return -1
+    return -1
