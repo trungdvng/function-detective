@@ -5,7 +5,7 @@ Tests the agent without making a single API call, by faking the model's replies.
 Run with:  python test_offline.py
 """
 
-import contextlib, io
+import contextlib, io, math, os
 from unittest.mock import patch, MagicMock
 
 import agent
@@ -108,10 +108,23 @@ def test_broken_formula_counts_as_mismatch():
 
 
 def test_sandbox_blocks_arbitrary_code():
-    """eval runs model output, so the namespace must be restricted."""
-    assert agent.matches("__import__('os').getcwd()", ["x"], (1,), "/tmp") is False
-    assert agent.matches("open('/etc/passwd').read()", ["x"], (1,), "x") is False
-    print("PASS: arbitrary code in a formula cannot run")
+    """
+    eval runs model output, so it must be restricted. Each attack is paired with the value
+    it gives when it does run, so an attack that gets through is a match and fails the test.
+    """
+    attacks = [("__import__('os').getpid()", os.getpid()),
+               (f"len(open({agent.__file__!r}).read()) > 0", 1),
+               ("len(().__class__.__base__.__subclasses__()) > 0", 1),
+               ("len(math.__name__)", 4),
+               # Reuses the name "math" for something else to reach the running program.
+               ("[[len(math.f_globals) > 0 for math in [math.gi_frame]][0]"
+                " for math in [(i for i in [1])]][0]", 1)]
+    for attack, value in attacks:
+        assert eval(attack, {"math": math}) == value, f"attack no longer works: {attack}"
+        assert agent.matches(attack, ["x"], (1,), value) is False, f"got through: {attack}"
+    for ordinary, value in [("math.log2(x)", 2), ("1 if float(x).is_integer() else -1", 1)]:
+        assert agent.matches(ordinary, ["x"], (4,), value), f"wrongly refused: {ordinary}"
+    print(f"PASS: {len(attacks)} attacks blocked, ordinary formulas still run")
 
 
 def test_function_name_never_reaches_the_prompt():

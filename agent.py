@@ -7,7 +7,7 @@ Approach:   try a spread of inputs, ask the LLM for a formula,
             test that formula on new inputs, and send back any that it gets wrong.
 """
 
-import math, os, random
+import ast, math, os, random
 from collections import namedtuple
 
 from dotenv import load_dotenv
@@ -180,14 +180,30 @@ def ask_llm(prompt):
 
 SAFE_BUILTINS = {"abs": abs, "round": round, "min": min, "max": max, "pow": pow,
                  "int": int, "float": float, "sum": sum, "len": len, "range": range}
+MATH_NAMES = {name for name in dir(math) if not name.startswith("_")}
+
+
+def is_safe(expression):
+    """
+    Allows a dot only in math.<name> and in .is_integer(). Any other dot is refused, because
+    dots are how a formula could climb from a plain value to files or system commands.
+    """
+    for node in ast.walk(ast.parse(expression, mode="eval")):
+        if isinstance(node, ast.Attribute) and node.attr != "is_integer":
+            on_math = isinstance(node.value, ast.Name) and node.value.id == "math"
+            if not (on_math and node.attr in MATH_NAMES):
+                return False
+    return True
 
 
 def matches(expression, var_names, inputs, actual):
     """
     Runs the formula on one input and says whether it gives the real answer.
-    A broken formula never crashes, it just counts as "no match".
+    A broken or unsafe formula never crashes, it just counts as "no match".
     """
     try:
+        if not is_safe(expression):
+            return False
         scope = {"__builtins__": SAFE_BUILTINS, "math": math, **dict(zip(var_names, inputs))}
         return math.isclose(float(eval(expression, scope)), float(actual), **TOLERANCE)
     except Exception:

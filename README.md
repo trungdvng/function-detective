@@ -71,6 +71,7 @@ which separates symmetric functions from asymmetric ones. Inputs the function ca
 
 **Verify.** The model's answer is a claim. The agent tests it against every observation it has plus a fresh batch the model has never seen.
 This costs no tokens, so it is exhaustive.
+The answer is code written by a model, so it is checked before it runs: only `math` and a few basic number functions are allowed.
 
 **Feed back.** A formula that fails is put in the next prompt along with the inputs that broke it, so the model won't offer it again.
 More inputs are also tested before each retry, so the same question is never asked twice.
@@ -137,4 +138,4 @@ The names appear only in the `FUNCTIONS` list that drives the loop.
 
 Claude wrote the code and the tests. I discussed the approach with it, reviewed each piece and checked the outputs.
 [TECHNOLOGY_USE.md](TECHNOLOGY_USE.md) has the details, including where the AI was wrong.
-In December 2026 I used Claude Code to tidy up this README and fix typos; the code did not change.
+In December 2026 I used Claude Code to tidy up this README, fix typos, and make the safety check on the model's formulas stricter, with a better test for it.

@@ -4,7 +4,8 @@
 
 **Claude Chat** — the only AI tool used for the assignment.
 
-Added later: in December 2026, Claude Code tidied the README and fixed typos in this file.
+Added later: in December 2026, Claude Code tidied the README, fixed typos in this file,
+and wrote a stricter safety check in `agent.py` with a new test for it.
 
 ## What I used it for
 
