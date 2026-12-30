@@ -2,13 +2,15 @@
 
 ## Tools
 
-**Claude Chat** — the only AI tool used.
+**Claude Chat** — the only AI tool used for the assignment.
+
+Added later: in December 2026, Claude Code tidied the README and fixed typos in this file.
 
 ## What I used it for
 
 **Building.** I had Claude generate code one function at a time rather than a whole file, reviewing each piece before moving on.
 
-**Reviewing.** The old `func_3` included rounding burned a lot of tokens and returned overly complicated answer.
+**Reviewing.** The old `func_3` included rounding, which burned a lot of tokens and returned an overly complicated answer.
 I asked Claude about this, it produced an issue list, then I worked through one item at a time.
 Claude rewrote the code, I then asked for each function in the file to be explained back to me and simplified them.
 
@@ -30,7 +32,7 @@ Claude sometimes just guesses but states as if there is a real evidence.
 
 ## Where the AI was wrong
 
-**A prompt that leaked the answer key.** Claude include in the prompt "Consider polynomial, logarithmic,
+**A prompt that leaked the answer key.** Claude included in the prompt "Consider polynomial, logarithmic,
 exponential, trigonometric and number-theoretic forms." Two of those match my functions exactly,
 because the list was written by something that had seen them. That breaks the input–output-only rule, so I removed it.
 
